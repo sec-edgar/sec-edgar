@@ -20,7 +20,9 @@ def run_cli_command(cli_instance,
                     catch_exceptions=False):
     runner = CliRunner()
     user_input = user_input.split()
-    user_input = ['--user-agent', user_agent] + user_input + ['--directory', directory]
+    if user_agent is not None:
+        user_input = ['--user-agent', user_agent] + user_input
+    user_input += ['--directory', directory]
     return runner.invoke(cli_instance, user_input, catch_exceptions=catch_exceptions)
 
 
@@ -115,7 +117,9 @@ class TestCLI:
         ]
     )
     def test_cli_requires_user_agent(self, user_input, tmp_data_directory):
-        check_bad_inputs(cli, user_input, SystemExit, tmp_data_directory, user_agent=None)
+        result = run_cli_command(cli, user_input, tmp_data_directory, user_agent=None)
+        assert result.exit_code == 2
+        assert 'Missing option' in result.output and '--user-agent' in result.output
 
     @pytest.mark.parametrize(
         "input,output",
